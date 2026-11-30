@@ -22,18 +22,11 @@ Sistema de gerenciamento de biblioteca comunitária para cadastro do acervo, con
 
 Requisitos: Docker Engine e Docker Compose v2.
 
-1. Clone o repositório e entre na pasta:
-
-   ```bash
-   git clone https://github.com/LipeGeorge/biblicom.git
-   cd biblicom
-   ```
+1. Descompacte o arquivo e entre na pasta via terminal
 
 2. Construa e inicie os serviços:
 
-   ```bash
    docker compose up --build -d
-   ```
 
 3. Acesse a aplicação em `http://localhost:3000` e entre com as credenciais de demonstração:
 

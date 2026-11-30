@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Navbar } from './components/Navbar';
 import { Login } from './pages/Login';
+import { Cadastro } from './pages/Cadastro';
 import { Dashboard } from './pages/Dashboard';
 import { Acervo } from './pages/Acervo';
 import { Circulacao } from './pages/Circulacao';
@@ -24,10 +25,16 @@ export default function App() {
   const [autenticado, setAutenticado] = useState(false);
   const [usuario, setUsuario] = useState(null);
   const [estadoInicial, setEstadoInicial] = useState('carregando');
+  const [caminho, setCaminho] = useState(window.location.pathname);
   const [abaAtiva, setAbaAtiva] = useState('dashboard');
   const [dados, setDados] = useState(initialData);
   const [carregandoDados, setCarregandoDados] = useState(false);
   const [erroDados, setErroDados] = useState('');
+
+  const navegar = useCallback((destino) => {
+    window.history.pushState({}, '', destino);
+    setCaminho(destino);
+  }, []);
 
   const carregarDados = useCallback(async () => {
     setCarregandoDados(true);
@@ -75,6 +82,12 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    const atualizarCaminho = () => setCaminho(window.location.pathname);
+    window.addEventListener('popstate', atualizarCaminho);
+    return () => window.removeEventListener('popstate', atualizarCaminho);
+  }, []);
+
+  useEffect(() => {
     if (autenticado) {
       carregarDados();
     }
@@ -86,6 +99,9 @@ export default function App() {
     setAutenticado(true);
     setErroDados('');
   };
+
+  const handleCadastro = (nomeCompleto, cpf, senha) =>
+    bibliotecaService.cadastrarBibliotecario(nomeCompleto, cpf, senha);
 
   const handleLogout = async () => {
     try {
@@ -109,10 +125,20 @@ export default function App() {
   }
 
   if (!autenticado) {
+    if (caminho === '/cadastro') {
+      return (
+        <Cadastro
+          onCadastro={handleCadastro}
+          onNavigate={navegar}
+        />
+      );
+    }
+
     return (
       <Login
         onLoginSuccess={handleLogin}
         erroApi={erroDados}
+        onNavigate={navegar}
       />
     );
   }

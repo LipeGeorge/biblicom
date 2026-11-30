@@ -40,7 +40,7 @@ async function request(path, { method = 'GET', body } = {}) {
   }
 
   const contentType = response.headers.get('content-type') || '';
-  const payload = contentType.includes('application/json')
+  const payload = contentType.includes('json')
     ? await response.json()
     : null;
 
@@ -48,7 +48,7 @@ async function request(path, { method = 'GET', body } = {}) {
     const message = payload?.detail || payload?.message || payload?.error;
     const error = new Error(
       response.status === 401
-        ? 'E-mail ou senha inválidos.'
+        ? 'CPF/e-mail ou senha inválidos.'
         : message || `A API respondeu com erro (${response.status}).`
     );
     error.status = response.status;
@@ -89,6 +89,11 @@ export const bibliotecaService = {
   login: (email, senha) => request('/auth/login', {
     method: 'POST',
     body: { email, senha },
+  }),
+
+  cadastrarBibliotecario: (nomeCompleto, cpf, senha) => request('/auth/register', {
+    method: 'POST',
+    body: { nomeCompleto, cpf, senha },
   }),
 
   logout: () => request('/auth/logout', { method: 'POST' }),

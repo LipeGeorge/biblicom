@@ -1,0 +1,1 @@
+ALTER TABLE tb_responsaveis MODIFY COLUMN email VARCHAR(254) NULL;

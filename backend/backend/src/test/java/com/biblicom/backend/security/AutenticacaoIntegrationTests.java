@@ -73,4 +73,45 @@ class AutenticacaoIntegrationTests {
             .andExpect(jsonPath("$.autenticado").value(true));
 
     }
+
+    @Test
+    void cadastroPublicoArmazenaSenhaCriptografadaEPermiteLoginComCpf() throws Exception {
+        String cpf = "52998224725";
+        String senha = "Senha-forte-de-teste-2026!";
+
+        MvcResult csrfResult = mockMvc.perform(get("/auth/csrf"))
+            .andExpect(status().isOk())
+            .andReturn();
+        Matcher tokenMatcher = Pattern.compile("\"token\"\\s*:\\s*\"([^\"]+)\"")
+            .matcher(csrfResult.getResponse().getContentAsString());
+        assertTrue(tokenMatcher.find());
+        String csrfToken = tokenMatcher.group(1);
+        Cookie csrfCookie = csrfResult.getResponse().getCookie("XSRF-TOKEN");
+        assertNotNull(csrfCookie);
+
+        mockMvc.perform(post("/auth/register")
+                .cookie(csrfCookie)
+                .header("X-XSRF-TOKEN", csrfToken)
+                .contentType("application/json")
+                .content("""
+                    {"nomeCompleto": "Bibliotecário de Teste", "cpf": "%s", "senha": "%s"}
+                    """.formatted(cpf, senha)))
+            .andExpect(status().isNoContent());
+
+        var responsavel = responsavelRepository.findByCpf(cpf).orElseThrow();
+        assertTrue(passwordEncoder.matches(senha, responsavel.getSenhaHash()));
+        assertNotNull(responsavel.getNomeCompleto());
+
+        MvcResult loginResult = mockMvc.perform(post("/auth/login")
+                .cookie(csrfCookie)
+                .header("X-XSRF-TOKEN", csrfToken)
+                .contentType("application/json")
+                .content("""
+                    {"email": "%s", "senha": "%s"}
+                    """.formatted(cpf, senha)))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.email").value(cpf))
+            .andReturn();
+        assertNotNull(loginResult.getRequest().getSession(false));
+    }
 }

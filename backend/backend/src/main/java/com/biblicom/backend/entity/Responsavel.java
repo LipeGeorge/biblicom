@@ -19,14 +19,26 @@ public class Responsavel {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true, length = 254)
+    @Column(unique = true, length = 254)
     private String email;
+
+    @Column(name = "nome_completo", length = 150)
+    private String nomeCompleto;
+
+    @Column(unique = true, length = 11)
+    private String cpf;
 
     @Column(name = "senha_hash", nullable = false)
     private String senhaHash;
 
     public Responsavel(String email, String senhaHash) {
         this.email = email;
+        this.senhaHash = senhaHash;
+    }
+
+    public Responsavel(String nomeCompleto, String cpf, String senhaHash) {
+        this.nomeCompleto = nomeCompleto;
+        this.cpf = cpf;
         this.senhaHash = senhaHash;
     }
 }

@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { AlertCircle, BookOpen, Eye, EyeOff } from 'lucide-react';
 
-export function Login({ onLoginSuccess, erroApi }) {
-  const [email, setEmail] = useState('');
+export function Login({ onLoginSuccess, erroApi, onNavigate }) {
+  const [identificador, setIdentificador] = useState('');
   const [senha, setSenha] = useState('');
   const [mostrarSenha, setMostrarSenha] = useState(false);
   const [erro, setErro] = useState('');
@@ -13,7 +13,7 @@ export function Login({ onLoginSuccess, erroApi }) {
     setErro('');
     setEnviando(true);
     try {
-      await onLoginSuccess(email.trim(), senha);
+      await onLoginSuccess(identificador.trim(), senha);
     } catch (error) {
       setErro(error.message || 'Não foi possível autenticar.');
     } finally {
@@ -29,14 +29,14 @@ export function Login({ onLoginSuccess, erroApi }) {
         </h1>
         <p className="text-sm text-slate-500">Acesso restrito ao responsável pelo acervo</p>
         <div>
-          <label className="block text-sm font-medium text-slate-700">E-mail</label>
+          <label className="block text-sm font-medium text-slate-700">E-mail ou CPF</label>
           <input
             required
-            type="email"
+            type="text"
             autoComplete="username"
-            placeholder="Digite seu e-mail"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            placeholder="Digite seu e-mail ou CPF"
+            value={identificador}
+            onChange={(e) => setIdentificador(e.target.value)}
             className="mt-1 w-full rounded-lg bg-slate-50 p-2 outline-none focus:ring-2 focus:ring-indigo-500"
           />
         </div>
@@ -76,6 +76,19 @@ export function Login({ onLoginSuccess, erroApi }) {
         </button>
         <p className="text-center text-sm text-slate-500">
           Acesso exclusivo ao responsável pela biblioteca.
+        </p>
+        <p className="text-center text-sm text-slate-500">
+          Não tem conta?{' '}
+          <a
+            href="/cadastro"
+            onClick={(event) => {
+              event.preventDefault();
+              onNavigate('/cadastro');
+            }}
+            className="font-medium text-indigo-600 hover:text-indigo-700"
+          >
+            Cadastre-se
+          </a>
         </p>
       </form>
     </div>

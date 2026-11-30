@@ -18,12 +18,17 @@ public class ResponsavelUserDetailsService implements UserDetailsService {
     }
 
     @Override
-    public UserDetails loadUserByUsername(String email) {
-        var responsavel = responsavelRepository.findByEmailIgnoreCase(email)
+    public UserDetails loadUserByUsername(String identificador) {
+        String cpf = identificador.replaceAll("\\D", "");
+        var responsavel = cpf.length() == 11
+            ? responsavelRepository.findByCpf(cpf)
+            : responsavelRepository.findByEmailIgnoreCase(identificador);
+        var conta = responsavel
             .orElseThrow(() -> new UsernameNotFoundException("Credenciais inválidas"));
 
-        return User.withUsername(responsavel.getEmail())
-            .password(responsavel.getSenhaHash())
+        String nomeUsuario = conta.getEmail() != null ? conta.getEmail() : conta.getCpf();
+        return User.withUsername(nomeUsuario)
+            .password(conta.getSenhaHash())
             .roles("BIBLIOTECARIO")
             .build();
     }
